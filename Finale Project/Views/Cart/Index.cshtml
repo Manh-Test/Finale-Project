@@ -1,0 +1,101 @@
+﻿@model List<Cart>
+
+@{
+    ViewBag.Title = "Your Cart";
+    decimal total = 0;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Shopping Cart</h2>
+
+    @if (Model.Count == 0)
+    {
+        <p>Your cart is empty.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var price = item.Book?.Price ?? 0;
+                    var subtotal = price * item.Quantity;
+                    total += subtotal;
+
+                    <tr>
+                        <td>@item.Book?.Title</td>
+                        <td>@price.ToString("C", new System.Globalization.CultureInfo("vi-VN"))</td>
+                        <td>
+                        <input type="number" 
+                            value="@item.Quantity" 
+                            min="1" 
+                            class="form-control form-control-sm quantity-input" 
+                            data-id="@item.Id" 
+                            style="width:70px;" />
+                        </td>
+                        <td>@subtotal.ToString("C", new System.Globalization.CultureInfo("vi-VN"))</td>
+                        <td>
+                            <form method="post" asp-action="RemoveFromCart" asp-controller="Cart">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-end">
+            <div class="text-end">
+                <h5>Total:</h5>
+                <h4>@total.ToString("C", new System.Globalization.CultureInfo("vi-VN"))</h4>
+                <a class="btn btn-primary mt-2" href="/Cart/Checkout">Checkout</a>
+            </div>
+        </div>
+    }
+    @section Scripts {
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    $(".quantity-input").on("change", function() {
+        const id = $(this).data("id");
+        const quantity = $(this).val();
+
+        $.ajax({
+            url: '/Cart/UpdateQuantityAjax',
+            method: 'POST',
+            data: { id: id, quantity: quantity },
+            success: function(response) {
+                if (response.success) {
+                    const subtotal = response.subtotal.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+                    const row = $(`input[data-id='${id}']`).closest("tr");
+                    row.find("td:nth-child(4)").text(subtotal);
+                    const total = response.total.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+                    $("h4").text(total);
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function(xhr) {
+                const res = xhr.responseJSON;
+                if (res && res.message) {
+                    alert(res.message);
+                } else {
+                    alert("Error updating quantity.");
+                }
+            }
+        });
+    });
+});
+</script>
+}
+</div>

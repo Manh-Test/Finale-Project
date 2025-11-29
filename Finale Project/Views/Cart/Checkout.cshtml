@@ -1,0 +1,39 @@
+﻿@model List<Finale_Project.Models.Cart>
+@{
+    ViewBag.Title = "Cart Checkout";
+    var total = Model.Sum(item => item.Book.Price * item.Quantity);
+}
+
+@Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+<div class="container mt-5">
+    <h2 class="mb-4">Confirm Your Order</h2>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Book.Title</td>
+                    <td>@item.Book.Price.Value</td>
+                    <td>@item.Quantity</td>
+                    <td>@(item.Book.Price* item.Quantity)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="text-end">Total: <strong>@total.Value</strong></h4>
+
+    <form asp-action="CheckoutConfirm" method="post">
+        <button type="submit" class="btn btn-primary mt-3">Place Order</button>
+    </form>
+</div>

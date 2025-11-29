@@ -1,0 +1,40 @@
+﻿@model Finale_Project.Models.User
+
+<div class="container mt-5">
+    <h2>Edit Account</h2>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Username"></label>
+            <input asp-for="Username" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>Password</label>
+            <input asp-for="PasswordHash" type="text" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+
+        <select asp-for="Role" class="form-control">
+            @foreach (var role in (List<string>)ViewBag.Roles)
+            {
+                <option value="@role" selected="@(role == Model.Role)">
+                    @role
+                </option>
+            }
+        </select>
+
+        <div class="mb-3">
+            <label asp-for="Balance"></label>
+            <input asp-for="Balance" type="number" step="0.01" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-success">Save</button>
+        <a asp-action="Manage" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

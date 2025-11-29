@@ -1,0 +1,22 @@
+﻿@model Finale_Project.ViewModels.BuyNowViewModel
+@{
+    ViewBag.Title = "Buy Now Checkout";
+}
+
+@Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+<div class="container mt-5">
+    <h2>Buy Now - Checkout</h2>
+    <div class="card p-4">
+        <p><strong>Title:</strong> @Model.Book.Title</p>
+        <p><strong>Price:</strong> @Model.Book.Price.Value</p>
+        <p><strong>Quantity:</strong> @Model.Quantity</p>
+        <p><strong>Total:</strong> @Model.TotalAmount.ToString("C")</p>
+
+        <form asp-action="BuyNowConfirm" method="post">
+            <input type="hidden" name="bookId" value="@Model.Book.Id" />
+            <input type="hidden" name="quantity" value="@Model.Quantity" />
+            <button type="submit" class="btn btn-success">Confirm Purchase</button>
+        </form>
+    </div>
+</div>

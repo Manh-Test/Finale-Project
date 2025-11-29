@@ -1,0 +1,75 @@
+﻿@model List<Finale_Project.Models.Book>
+
+@{
+    ViewBag.Title = "Shop";
+    var selectedGenre = ViewBag.SelectedGenre as string;
+    var genres = ViewBag.Genres as List<string>;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Book Shop</h2>
+
+    <form method="get" asp-action="Shop" asp-controller="Books" class="d-flex mb-4">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control me-2" placeholder="Search books...">
+        <input type="hidden" name="genre" value="@ViewBag.SelectedGenre" />
+        <button type="submit" class="btn btn-dark">Search</button>
+    </form>
+
+    <div class="mb-4">
+        <a href="@Url.Action("Shop", "Books")"
+           class="btn btn-sm me-2 @(string.IsNullOrEmpty(selectedGenre) ? "btn-success" : "btn-outline-secondary")">
+            All
+        </a>
+        @foreach (var genre in genres ?? Enumerable.Empty<string>())
+        {
+            <a href="@Url.Action("Shop", "Books", new { genre = genre })"
+               class="btn btn-sm me-2 @(selectedGenre == genre ? "btn-success" : "btn-outline-secondary")">
+                @genre
+            </a>
+        }
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+        @foreach (var book in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <img src="@Url.Content("~/Images/books/" + (string.IsNullOrEmpty(book.CoverImagePath) ? "default.png" : book.CoverImagePath))"
+                         class="card-img-top"
+                         style="height: 200px; object-fit: cover;"
+                         alt="@book.Title">
+                    <div class="card-body p-2">
+                        <h6 class="card-title fw-bold mb-1">@book.Title</h6>
+                        <p class="mb-1"><small class="text-muted">Author: @book.Author</small></p>
+                        <p class="mb-1"><small class="text-muted">Genre: @book.Genre</small></p>
+                        <div class="mt-2">
+                            @if (book.SalePrice.HasValue)
+                            {
+                                <span class="text-success fw-bold">
+                                    @(@"$" + book.SalePrice.Value.ToString("0.00"))
+                                </span>
+                                @if (book.SalePrice.Value < (decimal)book.Price)
+                                {
+                                    <span class="text-muted ms-1 text-decoration-line-through">
+                                        @(@"$" + ((decimal)book.Price).ToString("0.00"))
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-success fw-bold">
+                                    @(@"$" + ((decimal)book.Price).ToString("0.00"))
+                                </span>
+                            }
+                        </div>
+                        <a href="@Url.Action("Details", "Books", new { id = book.Id })"
+                           class="btn btn-outline-primary btn-sm w-100 mt-2">
+                            View Details
+                        </a>
+                        <a asp-controller="Cart" asp-action="BuyNow" asp-route-id="@book.Id" class="btn btn-primary btn-sm w-100 mt-2">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

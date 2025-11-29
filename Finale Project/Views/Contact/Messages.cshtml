@@ -1,0 +1,36 @@
+﻿@model List<Finale_Project.Models.ContactMessage>
+@{
+    ViewData["Title"] = "All Contact Messages";
+}
+
+<h2 class="text-center mb-4">All Contact Messages</h2>
+
+<form method="get" asp-action="Messages" class="mb-3">
+    <input type="text" name="search" placeholder="Search by subject or username" class="form-control" value="@Context.Request.Query["search"]" />
+    <button type="submit" class="btn btn-primary mt-2">Search</button>
+</form>
+
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Subject</th>
+            <th>Message</th>
+            <th>Submitted At</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var msg in Model)
+        {
+            <tr>
+                <td>@msg.Id</td>
+                <td>@(msg.User?.Username ?? "Unknown")</td>
+                <td>@msg.Subject</td>
+                <td>@msg.Message</td>
+                <td>@msg.SubmittedAt.ToString("g")</td>
+            </tr>
+        }
+    </tbody>
+</table>

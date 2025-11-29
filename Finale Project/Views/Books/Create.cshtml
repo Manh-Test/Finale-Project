@@ -1,0 +1,68 @@
+﻿@model Finale_Project.Models.Book
+
+@{
+    ViewData["Title"] = "Add New Book";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var genreList = new List<string>
+    {
+        "Fantasy", "Science Fiction", "Mystery", "Thriller", "Romance", "Historical",
+        "Horror", "Non-Fiction", "Biography", "Self-Help", "Poetry", "Young Adult",
+        "Children", "Adventure", "Classic", "Drama", "Comics", "Graphic Novel"
+    };
+}
+
+<div class="container py-5">
+    <h2 class="mb-4">Add New Book</h2>
+
+    <form asp-action="Create" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Author" class="form-label"></label>
+            <input asp-for="Author" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Genre" class="form-label"></label>
+            <select asp-for="Genre" class="form-select">
+                <option value="">-- Select Genre --</option>
+                @foreach (var genre in genreList)
+                {
+                    <option value="@genre">@genre</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" id="editor"></textarea>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Stock" class="form-label"></label>
+            <input asp-for="Stock" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label for="coverImage" class="form-label">Cover Image</label>
+            <input type="file" name="image" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">Add Book</button>
+        <a asp-action="ManageBooks" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+    <script>
+        ClassicEditor
+            .create(document.querySelector('#editor'))
+            .catch(error => {
+                console.error(error);
+            });
+    </script>
+}

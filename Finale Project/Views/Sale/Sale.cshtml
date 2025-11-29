@@ -1,0 +1,150 @@
+﻿@model List<Finale_Project.Models.Sale>
+
+@{
+    ViewBag.Title = "Sales by Month";
+
+    var totalRevenue = Model.Sum(s => s.TotalRevenue);
+    var totalOrders = Model.Sum(s => s.Transactions?.Count ?? 0);
+    var totalBooksSold = Model.Sum(s => s.Transactions?.Sum(t => t.Quantity) ?? 0);
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Sales Summary</h2>
+
+    <!-- Summary Cards -->
+    <div class="row text-center mb-4">
+        <div class="col-md-4">
+            <div class="card bg-success text-white p-3 rounded">
+                <h5>Total Revenue</h5>
+                <h3>@totalRevenue.ToString("C")</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white p-3 rounded">
+                <h5>Total Orders</h5>
+                <h3>@totalOrders</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-white p-3 rounded">
+                <h5>Total Books Sold</h5>
+                <h3>@totalBooksSold</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <canvas id="salesChart" height="100"></canvas>
+    </div>
+
+    <form method="get" asp-action="Sale" asp-controller="Sale" class="row mb-4">
+        <div class="col-md-3">
+            <label>Month</label>
+            <select name="month" class="form-control">
+                <option value="">All</option>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(ViewBag.SelectedMonth != null && ViewBag.SelectedMonth == m)">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                <option value="">All</option>
+                @for (int y = DateTime.Now.Year; y >= 2000; y--)
+                {
+                    <option value="@y" selected="@(ViewBag.SelectedYear != null && ViewBag.SelectedYear == y)">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="@Url.Action("Index", "Sale")" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Year</th>
+                <th>Month</th>
+                <th>Total Revenue</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var sale in Model)
+            {
+                <tr>
+                    <td>@sale.Year</td>
+                    <td>@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(sale.Month)</td>
+                    <td>@sale.TotalRevenue.ToString("C")</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#details-@sale.Year-@sale.Month">
+                            View Details
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="details-@sale.Year-@sale.Month">
+                    <td colspan="4">
+                        @if (sale.Transactions != null && sale.Transactions.Any())
+                        {
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Quantity</th>
+                                        <th>Total Amount</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var transaction in sale.Transactions)
+                                    {
+                                        <tr>
+                                            <td>@transaction.Book?.Title</td>
+                                            <td>@transaction.Quantity</td>
+                                            <td>@transaction.TotalAmount.ToString("C")</td>
+                                            <td>@transaction.TransactionDate.ToShortDateString()</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div>No transactions found for this period.</div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    const salesChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                                Model.Select(m => $"{System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(m.Month)} {m.Year}")
+                        )),
+            datasets: [{
+                label: 'Revenue',
+                data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.TotalRevenue))),
+                backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        }
+    });
+</script>

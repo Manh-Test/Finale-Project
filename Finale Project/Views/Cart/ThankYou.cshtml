@@ -1,0 +1,16 @@
+﻿@{
+    ViewBag.Title = "Thank You";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container text-center mt-5">
+    <h2 class="mb-3"> Thank you for your purchase!</h2>
+    <p>Your order has been placed successfully.</p>
+    <p>You will be redirected to the home page shortly...</p>
+</div>
+
+<script>
+    setTimeout(function () {
+        window.location.href = "/";
+    }, 3000); 
+</script>

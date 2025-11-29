@@ -1,0 +1,64 @@
+﻿@model IEnumerable<Finale_Project.Models.Book>
+
+@{
+    ViewData["Title"] = "Manage Books";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Manage Books</h2>
+        <a asp-action="Create" class="btn btn-success">Add New Book</a>
+    </div>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Cover</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Genre</th>
+                <th>Price</th>
+                <th>Sale Price</th>
+                <th>Stock</th>
+                <th>On Sale</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var book in Model)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(book.CoverImagePath))
+                        {
+                            <img src="~/Images/books/@System.IO.Path.GetFileName(book.CoverImagePath)" width="60" alt="Book Cover" />
+                        }
+                        else
+                        {
+                            <img src="~/Images/books/default.png" width="60" alt="No Image" />
+                        }
+
+                    </td>
+                    <td>@book.Title</td>
+                    <td>@book.Author</td>
+                    <td>@book.Genre</td>
+                    <td>@book.Price?.ToString("C")</td>
+                    <td>@book.SalePrice?.ToString("C")</td>
+                    <td>@book.Stock</td>
+                    <td>
+                        <span class="badge @(book.OnSale ? "bg-success" : "bg-secondary")">
+                            @(book.OnSale ? "Yes" : "No")
+                        </span>
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-sm btn-warning">Edit</a>
+                        <a asp-action="ToggleSale" asp-route-id="@book.Id" class="btn btn-sm btn-info">Toggle Sale</a>
+                        <a asp-action="Delete" asp-route-id="@book.Id" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Are you sure you want to delete this book?');">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,59 @@
+﻿@using Microsoft.AspNetCore.Http
+
+@{
+    ViewBag.Title = "Purchase History";
+    var summaries = ViewBag.Summary as dynamic;
+    var search = Context.Request.Query["search"];
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4">Purchase History</h2>
+
+    <form method="get" class="mb-3">
+        <input type="text" name="search" class="form-control" placeholder="Search by date (MM/DD/YYYY)" value="@search" />
+    </form>
+
+    @if (summaries == null || summaries.Count == 0)
+    {
+        <p>No purchases found.</p>
+    }
+    else
+    {
+        <div class="accordion" id="historyAccordion">
+            @for (int i = 0; i < summaries.Count; i++)
+            {
+                var entry = summaries[i];
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading@i">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse@i">
+                            @entry.Date.ToString("MMMM dd, yyyy") — Total: @entry.Total.ToString("C")
+                        </button>
+                    </h2>
+                    <div id="collapse@i" class="accordion-collapse collapse" data-bs-parent="#historyAccordion">
+                        <div class="accordion-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Quantity</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in entry.Items)
+                                    {
+                                        <tr>
+                                            <td>@item.Book?.Title</td>
+                                            <td>@item.Quantity</td>
+                                            <td>@item.TotalAmount.ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
