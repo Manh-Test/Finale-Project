@@ -120,7 +120,6 @@ namespace Finale.Controllers
             return Convert.ToBase64String(hash);
         }
 
-        [HttpGet]
         public IActionResult AddBalance()
         {
             if (!User.Identity.IsAuthenticated)
