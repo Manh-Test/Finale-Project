@@ -1,22 +1,28 @@
 ﻿@model Finale_Project.Models.ContactMessage
 @{
     ViewData["Title"] = "Contact Us";
+    Layout = "_Layout";
     var isLoggedIn = User.Identity.IsAuthenticated;
 }
 
 <div class="container py-5">
-    <div class="row mb-4">
-        <div class="col-md-12 text-center">
+    <!-- Header -->
+    <div class="row mb-4 text-center">
+        <div class="col-md-12">
             <h2 class="fw-bold">Manh BookStore</h2>
             <p class="text-muted">Location: 94 Nguyen Kim, District 1, Ho Chi Minh City</p>
-            <p class="fw-semibold text-primary">Open from Monday to Friday<br />8:00 AM – 8:00 PM</p>
+            <p class="fw-semibold text-primary">Open Monday to Friday | 8:00 AM – 8:00 PM</p>
         </div>
     </div>
 
-    <div class="row">
+    <!-- Map + Contact Form -->
+    <div class="row g-4">
+        <!-- Map -->
         <div class="col-md-6">
             <div id="map" style="height: 400px; border-radius: 8px;"></div>
         </div>
+
+        <!-- Contact Form & Newsletter -->
         <div class="col-md-6">
             <h3 class="text-center mb-4">Send Us a Message</h3>
 
@@ -49,34 +55,44 @@
 
                 @if (isLoggedIn)
                 {
-                    <button type="submit" class="btn btn-primary">Send Message</button>
+                    <button type="submit" class="btn btn-primary w-100">Send Message</button>
                 }
                 else
                 {
-                    <p class="text-danger">You must <a href="/Account/Login">log in</a> to submit a message.</p>
+                    <p class="text-danger text-center mt-2">
+                        You must <a href="/Account/Login">log in</a> to submit a message.
+                    </p>
                 }
             </form>
 
+            <!-- Newsletter Section -->
             <div id="newsletter-section" class="mt-5 p-4 border rounded-3 shadow-sm bg-light">
                 <h4 class="text-center mb-3 text-primary">📬 Subscribe to Our Newsletter</h4>
                 <p class="text-center text-muted mb-4">Get updates on new arrivals, discounts, and special offers directly in your inbox.</p>
 
-                <form id="mc-embedded-subscribe-form"
-                      action="https://nttu.us22.list-manage.com/subscribe/post?u=be970398151b4bfc4086ca1bf&amp;id=d8e8324e7b&amp;f_id=008bc2e1f0"
-                      method="post" novalidate>
-                    <div class="input-group">
-                        <input type="email" name="EMAIL" id="mce-EMAIL" class="form-control" placeholder="Enter your email address" required>
-                        <button type="submit" class="btn btn-primary px-4">Subscribe</button>
+                <form id="mc-embedded-subscribe-form" class="row g-2">
+                    <div class="col-12">
+                        <input type="text" name="FNAME" id="mce-FNAME" class="form-control" placeholder="Your Name">
+                    </div>
+                    <div class="col-12">
+                        <input type="email" name="EMAIL" id="mce-EMAIL" class="form-control" placeholder="Your Email" required>
                     </div>
                     <div style="position: absolute; left: -5000px;" aria-hidden="true">
-                        <input type="text" name="b_be970398151b4bfc4086ca1bf_d8e8324e7b" tabindex="-1" value="">
+                        <input type="text" name="b_a5a671169b07574d5d98849ef_d266ff1e14" tabindex="-1" value="">
                     </div>
-                    <div id="mce-response" class="response text-center mt-3"></div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary w-100">Subscribe</button>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <div id="mce-success-response" class="text-success" style="display:none;"></div>
+                        <div id="mce-error-response" class="text-danger" style="display:none;"></div>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
 
+    <!-- Contact Info -->
     <div class="row mt-5 text-center">
         <div class="col-md-12">
             <h5 class="mb-2">📞 Contact Information</h5>
@@ -86,61 +102,49 @@
     </div>
 </div>
 
-<style>
-    #newsletter-section {
-        max-width: 500px;
-        margin: 0 auto;
-        background-color: #f9fafb;
-    }
-
-        #newsletter-section .response {
-            font-size: 15px;
-        }
-
-            #newsletter-section .response.success {
-                color: #007c89;
-                font-weight: 600;
-            }
-
-            #newsletter-section .response.error {
-                color: #d93025;
-            }
-</style>
-
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
     <script>
+        // Leaflet Map
         var map = L.map('map').setView([10.7626, 106.6621], 15);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: 'Map data © <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
+            attribution: 'Map data © <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
         }).addTo(map);
         var marker = L.marker([10.7626, 106.6621]).addTo(map);
         marker.bindPopup("<b>Manh BookStore</b><br>94 Nguyen Kim, District 1").openPopup();
 
-        document.querySelector('#mc-embedded-subscribe-form').addEventListener('submit', function (e) {
+        // Mailchimp AJAX
+        $('#mc-embedded-subscribe-form').submit(function(e) {
             e.preventDefault();
-            const form = e.target;
-            const formData = new FormData(form);
-            const responseDiv = document.getElementById('mce-response');
-            responseDiv.textContent = 'Submitting...';
-            responseDiv.className = 'response';
-            fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                mode: 'no-cors'
-            })
-            .then(() => {
-                form.reset();
-                responseDiv.textContent = '🎉 Thank you for subscribing! Please check your email to confirm.';
-                responseDiv.classList.add('success');
-            })
-            .catch(() => {
-                responseDiv.textContent = '⚠️ Oops! Something went wrong. Please try again.';
-                responseDiv.classList.add('error');
+            var $form = $(this);
+            var $success = $('#mce-success-response');
+            var $error = $('#mce-error-response');
+
+            $success.hide();
+            $error.hide();
+
+            $.ajax({
+                url: "https://gmail.us20.list-manage.com/subscribe/post-json?u=a5a671169b07574d5d98849ef&id=d266ff1e14&c=?",
+                data: $form.serialize(),
+                dataType: 'jsonp',
+                contentType: "application/json; charset=utf-8",
+                success: function(data) {
+                    if (data.result === "success") {
+                        $success.text("✅ Thank you for subscribing! Check your email to confirm.").show();
+                        $form[0].reset();
+                    } else {
+                        var msg = data.msg.replace(/<.*?>/g, '');
+                        $error.text(msg || "⚠️ Something went wrong.").show();
+                    }
+                },
+                error: function() {
+                    $error.text("⚠️ Could not connect to Mailchimp.").show();
+                }
             });
         });
     </script>
 }
-@RenderSection("Scripts", required: false)

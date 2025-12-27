@@ -15,6 +15,7 @@
         public DateOnly? PublishedDate { get; set; }
         public DateTime? UploadDate { get; set; }
         public int ClickCount { get; set; } = 0;
+        public string?Slug { get; set; } = null!;
 
         public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();
         public virtual ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();

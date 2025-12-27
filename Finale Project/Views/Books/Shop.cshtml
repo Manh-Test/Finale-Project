@@ -31,7 +31,7 @@
 
     <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
         @foreach (var book in Model)
-        {
+            {
             <div class="col">
                 <div class="card h-100 shadow-sm">
                     <img src="@Url.Content("~/Images/books/" + (string.IsNullOrEmpty(book.CoverImagePath) ? "default.png" : book.CoverImagePath))"
@@ -62,7 +62,8 @@
                                 </span>
                             }
                         </div>
-                        <a href="@Url.Action("Details", "Books", new { id = book.Id })"
+                        <!-- Use RouteUrl for slug -->
+                        <a href="@Url.RouteUrl("book-details", new { slug = book.Slug })"
                            class="btn btn-outline-primary btn-sm w-100 mt-2">
                             View Details
                         </a>
@@ -70,6 +71,5 @@
                     </div>
                 </div>
             </div>
-        }
-    </div>
-</div>
+}
+

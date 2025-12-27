@@ -4,6 +4,7 @@
 }
 <div class="container mt-4">
 
+    <!-- Hero Carousel -->
     <div id="heroCarousel" class="carousel slide mb-5 shadow" data-bs-ride="carousel" data-bs-interval="5000">
         <div class="carousel-inner rounded-4">
             @{
@@ -32,6 +33,7 @@
         </button>
     </div>
 
+    <!-- Newly Added Books -->
     <section class="mb-5">
         <h3>Newly Added Books</h3>
         <div class="row row-cols-1 row-cols-md-6 g-3 mt-2">
@@ -49,7 +51,9 @@
                             <p class="fw-bold">@((book.Price ?? 0).ToString("C"))</p>
 
                             <div class="mt-auto d-flex flex-column gap-1">
-                                <a href="@Url.Action("Details", "Books", new { id = book.Id })" class="btn btn-primary btn-sm w-100">View</a>
+                                <!-- View button uses slug -->
+                                <a href="@Url.Action("Details", "Books", new { slug = book.Slug })"
+                                   class="btn btn-primary btn-sm w-100">View</a>
 
                                 <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline add-to-cart-form w-100">
                                     <input type="hidden" name="bookId" value="@book.Id" />
@@ -57,16 +61,17 @@
                                     <button type="submit" class="btn btn-success btn-sm w-100">Add to Cart</button>
                                 </form>
 
-                                <a asp-controller="Cart" asp-action="BuyNow" asp-route-id="@book.Id" class="btn btn-primary btn-sm w-100">Buy Now</a>
+                                <!-- Buy Now remains unchanged -->
+                                <a asp-controller="Cart" asp-action="BuyNow" asp-route-id="@book.Id" class="btn btn-warning btn-sm w-100">Buy Now</a>
                             </div>
                         </div>
-
                     </div>
                 </div>
             }
         </div>
     </section>
 
+    <!-- Trending Books -->
     <section class="mb-5">
         <h3>Trending Books</h3>
         <div class="row row-cols-1 row-cols-md-6 g-3 mt-2">
@@ -84,7 +89,8 @@
                             <p class="fw-bold">@((book.Price ?? 0).ToString("C"))</p>
 
                             <div class="mt-auto d-flex flex-column gap-1">
-                                <a href="@Url.Action("Details", "Books", new { id = book.Id })" class="btn btn-primary btn-sm w-100">View</a>
+                                <a href="@Url.Action("Details", "Books", new { slug = book.Slug })"
+                                   class="btn btn-primary btn-sm w-100">View</a>
 
                                 <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline add-to-cart-form w-100">
                                     <input type="hidden" name="bookId" value="@book.Id" />
@@ -92,7 +98,7 @@
                                     <button type="submit" class="btn btn-success btn-sm w-100">Add to Cart</button>
                                 </form>
 
-                                <a asp-controller="Cart" asp-action="BuyNow" asp-route-Id="@book.Id" class="btn btn-warning btn-sm w-100">Buy Now</a>
+                                <a asp-controller="Cart" asp-action="BuyNow" asp-route-id="@book.Id" class="btn btn-warning btn-sm w-100">Buy Now</a>
                             </div>
                         </div>
                     </div>
@@ -101,9 +107,11 @@
         </div>
     </section>
 
+    <!-- Best Selling -->
     <section class="mb-5">
         <h3>Best Selling</h3>
         <p class="text-muted">Coming soon...</p>
     </section>
 
 </div>
+

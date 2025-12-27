@@ -22,6 +22,42 @@ namespace Finale_Project.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Finale_Project.Models.BalanceTopup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("BalanceTopups");
+                });
+
             modelBuilder.Entity("Finale_Project.Models.Book", b =>
                 {
                     b.Property<int>("Id")
@@ -60,6 +96,9 @@ namespace Finale_Project.Migrations
 
                     b.Property<decimal?>("SalePrice")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Slug")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Stock")
                         .ValueGeneratedOnAdd()
@@ -210,6 +249,37 @@ namespace Finale_Project.Migrations
                     b.ToTable("OrderDetails");
                 });
 
+            modelBuilder.Entity("Finale_Project.Models.PaymentRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("ExpireTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("RequestTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PaymentRequests");
+                });
+
             modelBuilder.Entity("Finale_Project.Models.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -356,6 +426,17 @@ namespace Finale_Project.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Finale_Project.Models.BalanceTopup", b =>
+                {
+                    b.HasOne("Finale_Project.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Finale_Project.Models.Cart", b =>
                 {
                     b.HasOne("Finale_Project.Models.Book", "Book")
@@ -409,6 +490,17 @@ namespace Finale_Project.Migrations
                     b.Navigation("Book");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Finale_Project.Models.PaymentRequest", b =>
+                {
+                    b.HasOne("Finale_Project.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Finale_Project.Models.Review", b =>

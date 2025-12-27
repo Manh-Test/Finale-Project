@@ -1,0 +1,48 @@
+﻿@model List<BalanceTopup>
+
+@{
+    ViewData["Title"] = "Balance Top-up History";
+}
+
+<h2>Balance Top-up History</h2>
+
+@if (!Model.Any())
+{
+    <p>No top-up records found.</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Date</th>
+
+                @if (User.IsInRole("admin"))
+                {
+                    <th>User</th>
+                }
+
+                <th>Amount</th>
+                <th>Provider</th>
+                <th>Reference</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+
+                    @if (User.IsInRole("admin"))
+                    {
+                        <td>@item.User.Username</td>
+                    }
+
+                    <td>@item.Amount</td>
+                    <td>@item.Provider</td>
+                    <td>@item.Reference</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

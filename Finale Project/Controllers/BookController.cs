@@ -25,6 +25,29 @@ namespace Finale_Project.Controllers
             return View(books);
         }
 
+        public IActionResult GenerateSlugs()
+        {
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
+            if (role != "admin")
+            {
+                return Unauthorized();
+            }
+
+            var books = _context.Books.ToList();
+
+            foreach (var book in books)
+            {
+                if (string.IsNullOrWhiteSpace(book.Slug))
+                {
+                    book.Slug = book.Title.ToSlug();
+                }
+            }
+
+            _context.SaveChanges();
+
+            return Content("Slugs generated successfully!");
+        }
+
         public IActionResult Create()
         {
             var role = User.FindFirst(ClaimTypes.Role)?.Value;
@@ -77,36 +100,47 @@ namespace Finale_Project.Controllers
             return View(book);
         }
 
-
         [HttpPost]
         public IActionResult Edit(Book book, IFormFile? image)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                var existingBook = _context.Books.Find(book.Id);
-                if (existingBook == null)
-                    return NotFound();
-
-                if (image != null)
-                {
-                    existingBook.CoverImagePath = ImageHelper.SaveImage(image, "images/books");
-                }
-
-                existingBook.Title = book.Title;
-                existingBook.Author = book.Author;
-                existingBook.Genre = book.Genre;
-                existingBook.Description = book.Description;
-                existingBook.Price = book.Price;
-                existingBook.SalePrice = book.SalePrice;
-                existingBook.Stock = book.Stock;
-                existingBook.PublishedDate = book.PublishedDate;
-
-                _context.SaveChanges();
-                return RedirectToAction("Index");
+                // Re-populate genres so the dropdown works on validation errors
+                ViewBag.Genres = new List<string>
+        {
+            "Fantasy", "Science Fiction", "Mystery", "Thriller", "Romance", "Historical",
+            "Horror", "Non-Fiction", "Biography", "Self-Help", "Poetry", "Young Adult",
+            "Children", "Adventure", "Classic", "Drama", "Comics", "Graphic Novel"
+        };
+                return View(book);
             }
 
-            return View(book);
+            var existingBook = _context.Books.Find(book.Id);
+            if (existingBook == null)
+                return NotFound();
+
+            // Update basic fields
+            existingBook.Title = book.Title;
+            existingBook.Author = book.Author;
+            existingBook.Genre = book.Genre;
+            existingBook.Description = book.Description;
+            existingBook.Price = book.Price;
+            existingBook.Stock = book.Stock;
+            existingBook.PublishedDate = book.PublishedDate;
+            if (string.IsNullOrWhiteSpace(existingBook.Slug))
+            {
+                existingBook.Slug = book.Title.ToSlug();
+            }
+            if (image != null)
+            {
+                existingBook.CoverImagePath = ImageHelper.SaveImage(image, "images/books");
+            }
+
+            _context.SaveChanges();
+
+            return RedirectToAction("Index");
         }
+
 
         public IActionResult Delete(int id)
         {
@@ -156,16 +190,19 @@ namespace Finale_Project.Controllers
             return View("Shop", books);
         }
 
-        public IActionResult Details(int id)
+        [HttpGet("Book/{slug}")]
+        public IActionResult Details(string slug)
         {
-            var book = _context.Books.FirstOrDefault(b => b.Id == id);
+            var book = _context.Books.FirstOrDefault(b => b.Slug == slug);
+            if (book == null)
+                return NotFound();
 
             book.ClickCount++;
             _context.SaveChanges();
 
             var reviews = _context.Reviews
-                .Include(r => r.User) 
-                .Where(r => r.BookId == id)
+                .Include(r => r.User)
+                .Where(r => r.BookId == book.Id)
                 .ToList();
 
             ViewBag.Reviews = reviews;
@@ -196,7 +233,11 @@ namespace Finale_Project.Controllers
             _context.Reviews.Add(review);
             _context.SaveChanges();
 
-            return RedirectToAction("Details", new { id = bookId });
+            var book = _context.Books.Find(bookId);
+            if (book == null) return NotFound();
+
+            return RedirectToAction("Details", new { slug = book.Slug });
+
         }
     }
 }

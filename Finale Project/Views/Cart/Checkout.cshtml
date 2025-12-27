@@ -23,15 +23,17 @@
             {
                 <tr>
                     <td>@item.Book.Title</td>
-                    <td>@item.Book.Price.Value</td>
+                    <td>@item.Book.Price.Value.ToString("C")</td>
                     <td>@item.Quantity</td>
-                    <td>@(item.Book.Price* item.Quantity)</td>
+                    <td>@((item.Book.Price * item.Quantity).Value.ToString("C"))</td>
                 </tr>
             }
         </tbody>
     </table>
 
-    <h4 class="text-end">Total: <strong>@total.Value</strong></h4>
+    <h4 class="text-end">
+        Total: <strong>@total.Value.ToString("C")</strong>
+    </h4>
 
     <form asp-action="CheckoutConfirm" method="post">
         <button type="submit" class="btn btn-primary mt-3">Place Order</button>

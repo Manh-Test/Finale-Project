@@ -1,0 +1,63 @@
+﻿@model IEnumerable<Finale_Project.Models.PaymentRequest>
+
+@{
+    ViewData["Title"] = "Payment Requests";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Payment Requests</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Request Time</th>
+                <th>Expire Time</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Id</td>
+                    <td>@r.User?.Username</td>
+                    <td>@r.Amount</td>
+
+                    <td>
+                        <span class="badge
+                                @(r.Status == "Pending" ? "bg-warning text-dark" :
+                                                            r.Status == "Approved" ? "bg-success" :
+                                                            r.Status == "Declined" ? "bg-danger" : "bg-secondary")">
+                        @r.Status
+                    </span>
+                </td>
+
+                    <td>@r.RequestTime</td>
+                    <td>@r.ExpireTime</td>
+
+                    <td>
+                    @if (r.Status == "Pending")
+                        {
+                            <form method="post" asp-action="Approve" asp-route-id="@r.Id" class="d-inline">
+                                <button class="btn btn-success btn-sm">Approve</button>
+                            </form>
+
+                            <form method="post" asp-action="Decline" asp-route-id="@r.Id" class="d-inline ms-2">
+                                <button class="btn btn-danger btn-sm">Decline</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted">No action</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

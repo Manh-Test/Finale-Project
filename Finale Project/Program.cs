@@ -1,15 +1,16 @@
 using Finale_Project.Models;
+using Finale_Project.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.SqlServer;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<BookstoreContext>(option =>
     option.UseSqlServer(builder.Configuration.GetConnectionString("MyBase")));
-
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<IVnPayService, VnPayService>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -76,5 +77,10 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapControllerRoute(
+    name: "book-details",
+    pattern: "Book/{slug}",
+    defaults: new { controller = "Books", action = "Details" });
 
 app.Run();

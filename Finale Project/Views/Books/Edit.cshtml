@@ -3,13 +3,13 @@
 @{
     ViewData["Title"] = "Edit Book";
     Layout = "~/Views/Shared/_Layout.cshtml";
-    var genres = ViewBag.Genres as List<string>;
+    var genres = ViewBag.Genres as List<string> ?? new List<string>();
 }
 
 <div class="container py-5">
     <h2 class="mb-4">Edit Book</h2>
 
-    <form asp-action="Edit" enctype="multipart/form-data">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="Id" />
         <input type="hidden" asp-for="CoverImagePath" />
 
@@ -26,7 +26,7 @@
 
         <div class="mb-3">
             <label asp-for="Genre" class="form-label"></label>
-            <select asp-for="Genre" class="form-select" asp-items="new SelectList(ViewBag.Genres)">
+            <select asp-for="Genre" class="form-select" asp-items="@(new SelectList(ViewBag.Genres ?? new List<string>(), Model.Genre))">
                 <option value="">-- Select Genre --</option>
             </select>
             <span asp-validation-for="Genre" class="text-danger"></span>
@@ -57,7 +57,7 @@
         </div>
 
         <button type="submit" class="btn btn-success">Save Changes</button>
-        <a asp-action="ManageBooks" class="btn btn-secondary">Cancel</a>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
     </form>
 </div>
 
